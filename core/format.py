@@ -85,7 +85,14 @@ class Format:
         else:
             url = f"{base_url}search?q={quote(label, safe='')}"
 
-        return Markdown.masked_link(label, url)
+        return Markdown.masked_link(cls.link_label(label), url)
+
+    @staticmethod
+    def link_label(label: str) -> str:
+        """Wrap an X entity label in inline code when it contains underscores."""
+        # Discord shows escapes in link labels literally and strips invisible
+        # characters, so inline code is the only way to keep underscores intact
+        return Markdown.inline_code(label) if "_" in label else label
 
     @staticmethod
     def x_url(url: str, base_url: str) -> str:

@@ -50,3 +50,15 @@ def test_rewrites_only_x_urls() -> None:
     )
     invalid = "https://[invalid/path"
     assert Format.x_url(invalid, "https://proxy.test/") == invalid
+
+
+def test_wraps_underscore_entity_labels_in_inline_code() -> None:
+    formatted = Format.x_text(
+        "Thanks @__user123__, @a_b, @plain, and #__tag__", "https://x.com/"
+    )
+
+    assert formatted == (
+        "Thanks [`@__user123__`](https://x.com/__user123__), "
+        "[`@a_b`](https://x.com/a_b), [@plain](https://x.com/plain), and "
+        "[`#__tag__`](https://x.com/hashtag/__tag__)"
+    )

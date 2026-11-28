@@ -865,7 +865,7 @@ class XInstance:
     def build_post_head(self: Self, post: XPost, mini: bool = False) -> Section:
         """Build a Discord Section Component for the provided X post."""
         name_username: str = Markdown.masked_link(
-            f"@{post.username}", f"{self.base_url}{post.username}"
+            Format.link_label(f"@{post.username}"), f"{self.base_url}{post.username}"
         )
         name_display: str = Format.escape_markdown(post.display_name)
         avatar: str | None = post.profile_image_url

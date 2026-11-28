@@ -544,3 +544,14 @@ def test_article_parse_links_bare_urls() -> None:
 
     assert rendered is not None
     assert rendered.content.endswith("[example.com/path](https://example.com/path)")
+
+
+def test_post_head_wraps_underscore_username_in_inline_code() -> None:
+    instance = XInstance([], cast(StateStore, State()))
+    item = replace(post(), username="__user123__")
+
+    head = instance.build_post_head(item)
+
+    assert head.components[0].content == (
+        "# User ([`@__user123__`](https://x.com/__user123__))"
+    )
