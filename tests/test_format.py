@@ -62,3 +62,22 @@ def test_wraps_underscore_entity_labels_in_inline_code() -> None:
         "[`@a_b`](https://x.com/a_b), [@plain](https://x.com/plain), and "
         "[`#__tag__`](https://x.com/hashtag/__tag__)"
     )
+
+
+def test_leaves_dollar_amounts_unlinked() -> None:
+    formatted = Format.x_text(
+        "Get it for $4 or $4.99 (was $10), save $5M, plus $BLUE and $ABC.DE",
+        "https://x.com/",
+    )
+
+    assert formatted == (
+        r"Get it for $4 or $4\.99 \(was $10\), save $5M, plus "
+        "[$BLUE](https://x.com/search?q=%24BLUE) and "
+        "[$ABC.DE](https://x.com/search?q=%24ABC.DE)"
+    )
+
+
+def test_leaves_invalid_cashtags_unlinked() -> None:
+    formatted = Format.x_text("$TOOLONGTAG $AB1 $$AB a$AB", "https://x.com/")
+
+    assert formatted == "$TOOLONGTAG $AB1 $$AB a$AB"

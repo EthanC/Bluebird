@@ -6,8 +6,12 @@ from urllib.parse import quote, urlsplit
 
 from clyde.markdown import Markdown
 
+# Cashtags follow X's rules: 1 to 6 letters with an optional short suffix, so
+# dollar amounts such as $4 or $4.99 stay plain text
 TOKEN_PATTERN: Pattern[str] = re.compile(
-    r"(?P<url>https?://[^\s<>]+)|(?<![\w/])(?P<symbol>[@#$])(?P<name>\w+)"
+    r"(?P<url>https?://[^\s<>]+)"
+    r"|(?<![\w/])(?P<symbol>[@#])(?P<name>\w+)"
+    r"|(?<![\w/$])(?P<cashtag>\$[A-Za-z]{1,6}(?:[._][A-Za-z]{1,2})?)(?![\w$])"
 )
 MARKDOWN_PATTERN: Pattern[str] = re.compile(r"([\\`*_{}\[\]()<>#+\-.!|>~])")
 X_HOSTS = {"x.com", "www.x.com", "twitter.com", "www.twitter.com"}
@@ -74,16 +78,18 @@ class Format:
         if url := token.group("url"):
             return cls.x_url(url, base_url) if rewrite_urls else url
 
+        if cashtag := token.group("cashtag"):
+            url = f"{base_url}search?q={quote(cashtag, safe='')}"
+            return Markdown.masked_link(cls.link_label(cashtag), url)
+
         symbol: str = token.group("symbol")
         name: str = token.group("name")
         label: str = f"{symbol}{name}"
 
         if symbol == "@":
             url = f"{base_url}{quote(name, safe='')}"
-        elif symbol == "#":
-            url = f"{base_url}hashtag/{quote(name, safe='')}"
         else:
-            url = f"{base_url}search?q={quote(label, safe='')}"
+            url = f"{base_url}hashtag/{quote(name, safe='')}"
 
         return Markdown.masked_link(cls.link_label(label), url)
 
